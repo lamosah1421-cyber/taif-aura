@@ -1,0 +1,6 @@
+{
+  "name": "Taif Aura | الطائف أورا",
+  "description": "وجهة ترفيهية مستدامة تجمع بين الفن، الموسيقى، والرفاهية، لتعيد صياغة مفهوم الترفيه في بيئة غامرة مستوحاة من سحر الطائف.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

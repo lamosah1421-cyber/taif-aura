@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   TAIF AURA — COLOR PALETTE & DESIGN TOKENS
+   Strict Lavender & Purple Nighttime Amusement-Park Palette
+   Modify the CSS variables below to adjust the global color scheme.
+   ============================================================================ */
+:root {
+  --bg-deep-night: #1A1033;
+  --color-royal-purple: #4B2A8F;
+  --color-vivid-violet: #7C4DFF;
+  --color-lavender: #B79CFF;
+  --color-soft-lavender: #DCCEFF;
+  --color-pale-lilac: #F3EEFF;
+  --color-accent-glow: #D17BFF;
+
+  --font-display: 'Lalezar', system-ui, sans-serif;
+  --font-body: 'Almarai', system-ui, sans-serif;
+  --font-en: 'Montserrat', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-deep-night);
+    color: var(--color-pale-lilac);
+    font-family: var(--font-body);
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: var(--bg-deep-night);
+    color: var(--color-pale-lilac);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+  }
+
+  h1, h2, h3, .font-display-ar {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
+  .font-en {
+    font-family: var(--font-en);
+  }
+}
+
+/* Neon sign text glow utilities strictly in the lavender/violet palette */
+.neon-heading {
+  font-family: var(--font-display);
+  color: var(--color-pale-lilac);
+  text-shadow:
+    0 0 14px rgba(209, 123, 255, 0.55),
+    0 0 34px rgba(124, 77, 255, 0.45),
+    0 0 64px rgba(75, 42, 143, 0.35);
+}
+
+.neon-accent-text {
+  color: var(--color-accent-glow);
+  text-shadow:
+    0 0 12px rgba(209, 123, 255, 0.65),
+    0 0 28px rgba(124, 77, 255, 0.5);
+}
+
+.pill-btn {
+  border-radius: 9999px;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 22px rgba(183, 156, 255, 0.5),
+    0 0 44px rgba(124, 77, 255, 0.35);
+}
+
+.pill-btn:active {
+  transform: translateY(0);
+}
+
+/* Glass surfaces in deep violet & royal purple */
+.aura-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(75, 42, 143, 0.32) 0%,
+    rgba(26, 16, 51, 0.78) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(183, 156, 255, 0.24);
+  box-shadow:
+    0 12px 40px rgba(26, 16, 51, 0.65),
+    0 0 24px rgba(124, 77, 255, 0.16);
+}
+
+.aura-glass-strong {
+  background: linear-gradient(
+    145deg,
+    rgba(75, 42, 143, 0.45) 0%,
+    rgba(26, 16, 51, 0.92) 100%
+  );
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(209, 123, 255, 0.35);
+  box-shadow:
+    0 16px 48px rgba(26, 16, 51, 0.8),
+    0 0 32px rgba(209, 123, 255, 0.22);
+}
+
+/* Underline inputs for forms (no boxes) */
+.aura-underline-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(183, 156, 255, 0.38);
+  color: var(--color-pale-lilac);
+  padding: 0.75rem 0.25rem;
+  width: 100%;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+  outline: none;
+}
+
+.aura-underline-input::placeholder {
+  color: rgba(220, 206, 255, 0.55);
+}
+
+.aura-underline-input:focus {
+  border-bottom-color: var(--color-accent-glow);
+  box-shadow: 0 6px 16px -8px rgba(209, 123, 255, 0.65);
+}
+
+/* Custom scrollbar in lavender/violet */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #1A1033;
+}
+::-webkit-scrollbar-thumb {
+  background: #4B2A8F;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7C4DFF;
+}
+
+@keyframes pulseGlowLine {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scaleY(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.1);
+  }
+}
+
+.animate-glow-line {
+  animation: pulseGlowLine 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-glow-line {
+    animation: none;
+  }
+  .pill-btn:hover {
+    transform: none;
+  }
+}
