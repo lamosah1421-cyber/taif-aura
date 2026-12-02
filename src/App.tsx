@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { Preloader } from './components/Preloader';
+import { OpeningGlow } from './components/OpeningGlow';
 import { CustomCursorAndSound } from './components/CustomCursor';
 import { Navbar } from './components/Navbar';
 import { IntroLightReveal } from './components/IntroLightReveal';
@@ -42,6 +43,8 @@ const CHAPTER_SCROLL_FRACTIONS: Record<string, number> = {
 };
 
 export function App() {
+  // "Feel the Glow" opening plays first; the existing preloader follows it
+  const [openingLeft, setOpeningLeft] = useState(false);
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [route, setRoute] = useState<RouteView>(() =>
     parseHashRoute(window.location.hash)
@@ -203,7 +206,8 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#1A1033] text-[#F3EEFF] relative">
-      {!preloaderDone && (
+      <OpeningGlow onLeave={() => setOpeningLeft(true)} />
+      {openingLeft && !preloaderDone && (
         <Preloader onComplete={() => setPreloaderDone(true)} />
       )}
 

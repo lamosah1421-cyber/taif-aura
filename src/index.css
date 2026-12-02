@@ -307,3 +307,15 @@
 @media (prefers-reduced-motion: reduce) {
   .aura-float, .aura-float-shadow, .aura-halo { animation: none; }
 }
+
+/* Opening: a slow breath of glow on the logo once it has formed */
+@keyframes auraOpeningBreath {
+  0%, 100% { filter: drop-shadow(0 0 14px rgba(209, 123, 255, 0.35)); }
+  50% { filter: drop-shadow(0 0 30px rgba(209, 123, 255, 0.7)); }
+}
+.aura-opening-breath {
+  animation: auraOpeningBreath 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-opening-breath { animation: none; }
+}
