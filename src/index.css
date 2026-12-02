@@ -14,9 +14,9 @@
   --color-pale-lilac: #F3EEFF;
   --color-accent-glow: #D17BFF;
 
-  --font-display: 'Lalezar', system-ui, sans-serif;
+  --font-display: 'Almarai', system-ui, sans-serif;
   --font-body: 'Almarai', system-ui, sans-serif;
-  --font-en: 'Montserrat', system-ui, sans-serif;
+  --font-en: 'Almarai', system-ui, sans-serif;
 }
 
 @layer base {
@@ -38,8 +38,9 @@
 
   h1, h2, h3, .font-display-ar {
     font-family: var(--font-display);
-    letter-spacing: 0.01em;
-    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.25;
   }
 
   .font-en {
@@ -50,6 +51,7 @@
 /* Neon sign text glow utilities strictly in the lavender/violet palette */
 .neon-heading {
   font-family: var(--font-display);
+  font-weight: 800;
   color: var(--color-pale-lilac);
   text-shadow:
     0 0 14px rgba(209, 123, 255, 0.55),
@@ -170,4 +172,138 @@
   .pill-btn:hover {
     transform: none;
   }
+}
+
+/* Intro "light reveal" */
+@keyframes auraTwinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.9; }
+}
+.aura-twinkle {
+  animation: auraTwinkle 4s ease-in-out infinite;
+}
+@keyframes auraRevealIn {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: scale(1); }
+}
+.aura-reveal-in {
+  animation: auraRevealIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-twinkle,
+  .aura-reveal-in {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Editorial chapters: copy sits straight on the city, no cards.
+   Legibility comes from a soft scene scrim + text shadow, structure from
+   1px neon hairlines and oversized outlined chapter numbers.
+   --------------------------------------------------------------------------- */
+.editorial-text {
+  text-shadow:
+    0 1px 2px rgba(26, 16, 51, 0.85),
+    0 2px 18px rgba(26, 16, 51, 0.9);
+}
+
+.ghost-number {
+  position: absolute;
+  top: -0.42em;
+  right: -0.04em; /* site is RTL; the span itself is dir=ltr, so use a physical side */
+  z-index: -1;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(7rem, 16vw, 15rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(209, 123, 255, 0.38);
+  text-shadow: 0 0 40px rgba(124, 77, 255, 0.18);
+  pointer-events: none;
+  user-select: none;
+}
+
+.neon-hairline {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    to left,
+    rgba(209, 123, 255, 0.75) 0%,
+    rgba(183, 156, 255, 0.22) 55%,
+    rgba(183, 156, 255, 0) 100%
+  );
+  box-shadow: 0 0 8px rgba(209, 123, 255, 0.25);
+}
+
+.editorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-soft-lavender);
+  border-bottom: 1px solid rgba(209, 123, 255, 0.5);
+  padding-bottom: 0.2rem;
+  transition: color 180ms ease, border-color 180ms ease, text-shadow 180ms ease;
+}
+.editorial-link:hover {
+  color: var(--color-pale-lilac);
+  border-color: var(--color-accent-glow);
+  text-shadow: 0 0 14px rgba(209, 123, 255, 0.7);
+}
+
+@keyframes auraFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fadeIn {
+  animation: auraFadeIn 320ms ease-out both;
+}
+
+/* Keep chapter copy clear of the journey line on the right edge (visible from md).
+   The rail + its stop label need ~230px; centered sections already get
+   (100vw - maxw) / 2 of free space, so only the remainder is added as padding. */
+@media (min-width: 768px) {
+  .clear-rail {
+    padding-right: max(3rem, calc(var(--rail-clear, 230px) - max(0px, (100vw - var(--maxw, 1200px)) / 2)));
+  }
+}
+
+/* Primary call to action without a pill: glowing words on a neon underline */
+.cta-glow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 800;
+  color: var(--color-pale-lilac);
+  padding-bottom: 0.35rem;
+  border-bottom: 1.5px solid var(--color-accent-glow);
+  text-shadow: 0 0 14px rgba(209, 123, 255, 0.65), 0 2px 14px rgba(26, 16, 51, 0.9);
+  box-shadow: 0 10px 18px -14px rgba(209, 123, 255, 0.9);
+  transition: color 200ms ease, text-shadow 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  cursor: pointer;
+}
+.cta-glow:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  text-shadow: 0 0 20px rgba(209, 123, 255, 0.95), 0 0 40px rgba(124, 77, 255, 0.6);
+  box-shadow: 0 12px 22px -12px rgba(209, 123, 255, 1);
+}
+
+/* Wristband showcase: gentle hover + halo breathing with the LED ring */
+@keyframes auraFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.aura-float { animation: auraFloat 6s ease-in-out infinite; }
+@keyframes auraFloatShadow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.86); opacity: 0.65; }
+}
+.aura-float-shadow { animation: auraFloatShadow 6s ease-in-out infinite; }
+@keyframes auraHalo {
+  0%, 100% { opacity: 0.7; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+.aura-halo { animation: auraHalo 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .aura-float, .aura-float-shadow, .aura-halo { animation: none; }
 }

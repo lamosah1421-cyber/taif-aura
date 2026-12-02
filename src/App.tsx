@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { Preloader } from './components/Preloader';
 import { CustomCursorAndSound } from './components/CustomCursor';
 import { Navbar } from './components/Navbar';
-import { IntroCarousel } from './components/IntroCarousel';
+import { IntroLightReveal } from './components/IntroLightReveal';
 import { CityJourneyCanvas } from './components/CityJourneyCanvas';
 import {
   RideProgressIndicator,
@@ -51,6 +51,8 @@ export function App() {
   // Scroll & Portal state for the Home Scrollytelling Journey
   const [portalProgress, setPortalProgress] = useState(0);
   const [journeyProgress, setJourneyProgress] = useState(0);
+  // 0..1 as the footer scrolls in over the end of the journey
+  const [footerReveal, setFooterReveal] = useState(0);
   const journeyProgressRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
   const scrollTrackRef = useRef<HTMLDivElement>(null);
@@ -119,6 +121,9 @@ export function App() {
       const jProg = Math.min(1, Math.max(0, scrollY / totalTrackScroll));
       journeyProgressRef.current = jProg;
       setJourneyProgress(jProg);
+
+      // Past the track the footer slides up; the final chapter steps aside for it
+      setFooterReveal(Math.min(1, Math.max(0, (scrollY - totalTrackScroll) / (vh * 0.35))));
     };
 
     updateProgressFromScroll();
@@ -241,13 +246,14 @@ export function App() {
             onSelectStop={scrollToFraction}
           />
 
-          {/* Part 1: 100vh Intro Carousel (zooms, blurs & dissolves into Gate Portal on scroll) */}
-          <IntroCarousel
+          {/* Part 1: 100vh Intro "Light Reveal" (fades straight into the city on scroll) */}
+          <IntroLightReveal
             portalTransitionProgress={portalProgress}
             onStartJourneyScroll={() =>
               scrollToFraction(CHAPTER_SCROLL_FRACTIONS.about)
             }
             onNavigateRoute={handleNavigateRoute}
+            ready={preloaderDone}
           />
 
           {/* Part 2: Continuous 3D Scrollytelling Track (850vh tall) */}
@@ -256,6 +262,7 @@ export function App() {
 
             <JourneyChaptersOverlay
               journeyProgress={journeyProgress}
+              footerReveal={footerReveal}
               onSelectZone={(zone) => setSelectedZone(zone)}
               onSkipZones={() =>
                 scrollToFraction(CHAPTER_SCROLL_FRACTIONS.wristband)

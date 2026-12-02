@@ -27,73 +27,79 @@ export const ZoneModal: React.FC<ZoneModalProps> = ({ zone, onClose }) => {
       aria-modal="true"
       aria-labelledby="zone-modal-title"
       onClick={onClose}
-      className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6 bg-[#1A1033]/85 backdrop-blur-xl animate-fadeIn"
+      className="fixed inset-0 z-[80] overflow-y-auto bg-[#1A1033]/95 backdrop-blur-xl animate-fadeIn"
     >
+      {/* No panel: the content lives straight on the night backdrop */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="aura-glass-strong rounded-3xl max-w-3xl w-full p-6 sm:p-9 relative overflow-hidden"
+        className="relative mx-auto max-w-6xl min-h-full px-6 sm:px-12 py-16 sm:py-20 flex flex-col justify-center editorial-text"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 mb-6">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-[#DCCEFF] mb-2">
-              <span
-                dir="ltr"
-                className="font-en font-semibold tracking-[0.2em] text-[#D17BFF] tabular-nums"
-              >
-                ZONE {zone.indexNumber}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>مناطق الطائف أورا</span>
-            </div>
-            <h3
-              id="zone-modal-title"
-              className="text-3xl sm:text-4xl font-display-ar neon-heading"
-            >
-              {zone.title}
-            </h3>
-          </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="إغلاق"
+          className="absolute top-6 left-6 sm:top-8 sm:left-10 w-11 h-11 flex items-center justify-center text-[#DCCEFF] hover:text-[#D17BFF] transition-colors cursor-pointer"
+        >
+          <X className="w-7 h-7" />
+        </button>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="w-10 h-10 rounded-full bg-[#4B2A8F]/60 border border-[#B79CFF]/40 flex items-center justify-center text-[#F3EEFF] hover:border-[#D17BFF] cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
+        {/* Header */}
+        <div className="relative isolate mb-8 aura-reveal-in">
+          <span aria-hidden="true" dir="ltr" className="ghost-number">
+            {zone.indexNumber}
+          </span>
+          <div className="flex items-center gap-3 text-xs sm:text-sm mb-3">
+            <span
+              dir="ltr"
+              className="font-en font-semibold tracking-[0.24em] text-[#D17BFF] tabular-nums"
+            >
+              ZONE {zone.indexNumber}
+            </span>
+            <span aria-hidden="true" className="text-[#B79CFF]">
+              ·
+            </span>
+            <span className="text-[#DCCEFF]">مناطق الطائف أورا</span>
+          </div>
+          <h3 id="zone-modal-title" className="text-4xl sm:text-6xl neon-heading">
+            {zone.title}
+          </h3>
         </div>
 
-        {/* 2-Image Gallery (Swap URLs in src/data/taifAuraContent.ts) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        {/* Photos: unframed, melting into the night at their edges */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8 mb-8">
           {zone.galleryImages.map((imgSrc, idx) => (
             <div
               key={idx}
-              className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#B79CFF]/30 bg-[#1A1033]"
+              className="relative aspect-[16/10] overflow-hidden aura-reveal-in"
+              style={{
+                animationDelay: `${0.12 + idx * 0.14}s`,
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 75% 78% at 50% 50%, #000 62%, transparent 100%)',
+                maskImage:
+                  'radial-gradient(ellipse 75% 78% at 50% 50%, #000 62%, transparent 100%)',
+              }}
             >
               <img
                 src={imgSrc}
                 alt={`${zone.title} — صورة ${idx + 1}`}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+                className="w-full h-full object-cover transition-transform duration-[1200ms] ease-out hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1A1033]/60 via-transparent to-transparent pointer-events-none" />
             </div>
           ))}
         </div>
 
-        {/* Full Description */}
-        <p className="text-base sm:text-lg text-[#DCCEFF] leading-relaxed mb-7">
-          {zone.description}
-        </p>
-
-        <div className="flex justify-end">
+        <div className="neon-hairline mb-6" />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <p className="text-base sm:text-xl text-[#DCCEFF] leading-loose max-w-3xl">
+            {zone.description}
+          </p>
           <button
             type="button"
             onClick={onClose}
-            className="pill-btn px-7 py-2.5 text-sm font-bold text-[#F3EEFF] bg-[#7C4DFF] border border-[#D17BFF]/60 cursor-pointer"
+            className="editorial-link text-sm font-bold cursor-pointer shrink-0 self-start sm:self-auto"
           >
-            إغلاق
+            العودة للرحلة ←
           </button>
         </div>
       </div>

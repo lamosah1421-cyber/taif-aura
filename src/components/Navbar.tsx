@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { NAVBAR_CONTENT } from '../data/taifAuraContent';
+import logoUrl from '../assets/logo-on-dark.png';
 
 interface NavbarProps {
   visible: boolean;
@@ -55,9 +56,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             : 'opacity-0 -translate-y-6 pointer-events-none'
         }`}
       >
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-3">
-          <div className="aura-glass rounded-full px-5 sm:px-7 py-3 flex items-center justify-between gap-6">
-            {/* Zone 1 (Right in RTL): Logo text "Taif Aura" */}
+        {/* No bar: the night simply deepens toward the top edge behind the links */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-32 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(26,16,51,0.92) 0%, rgba(26,16,51,0.6) 45%, rgba(26,16,51,0) 100%)',
+          }}
+        />
+        <div className="relative mx-auto max-w-[1440px] px-5 sm:px-10 pt-4">
+          <div className="py-2 flex items-center justify-between gap-6 editorial-text">
+            {/* Zone 1 (Right in RTL): brand logo */}
             <a
               href="#/"
               onClick={(e) => {
@@ -65,13 +75,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileMenuOpen(false);
                 onNavigateChapter('top');
               }}
-              dir="ltr"
-              className="font-en text-lg sm:text-xl font-bold tracking-wider text-[#F3EEFF] whitespace-nowrap shrink-0 hover:text-[#D17BFF] transition-colors"
-              style={{
-                textShadow: '0 0 16px rgba(209, 123, 255, 0.55)',
-              }}
+              className="shrink-0 transition-opacity hover:opacity-80"
             >
-              {NAVBAR_CONTENT.logo}
+              <img
+                src={logoUrl}
+                alt={NAVBAR_CONTENT.logo}
+                className="h-10 sm:h-11 w-auto select-none"
+                style={{ filter: 'drop-shadow(0 0 12px rgba(209, 123, 255, 0.5))' }}
+                draggable={false}
+              />
             </a>
 
             {/* Zone 2 (Center): Links in exact specified order (visible >= 880px) */}
@@ -125,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 href={NAVBAR_CONTENT.cta.target}
                 onClick={handleCtaClick}
-                className="hidden min-[880px]:inline-flex items-center justify-center pill-btn px-5 py-2 text-sm font-bold text-[#F3EEFF] bg-[#7C4DFF] hover:bg-[#4B2A8F] border border-[#B79CFF]/50 whitespace-nowrap shrink-0"
+                className="hidden min-[880px]:inline-flex cta-glow text-sm whitespace-nowrap shrink-0"
               >
                 {NAVBAR_CONTENT.cta.label}
               </a>
@@ -135,9 +147,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="فتح القائمة"
                 aria-expanded={mobileMenuOpen}
-                className="min-[880px]:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#4B2A8F]/60 border border-[#B79CFF]/40 text-[#F3EEFF] hover:border-[#D17BFF] cursor-pointer"
+                className="min-[880px]:hidden inline-flex items-center justify-center w-10 h-10 text-[#F3EEFF] hover:text-[#D17BFF] transition-colors cursor-pointer"
               >
-                <Menu className="w-5 h-5" />
+                <Menu className="w-6 h-6" />
               </button>
             </div>
           </div>
@@ -158,19 +170,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
         >
           <div className="flex items-center justify-between">
-            <span
-              dir="ltr"
-              className="font-en text-xl font-bold tracking-wider text-[#F3EEFF]"
-            >
-              {NAVBAR_CONTENT.logo}
-            </span>
+            <img
+                src={logoUrl}
+                alt={NAVBAR_CONTENT.logo}
+                className="h-10 w-auto select-none"
+                style={{ filter: 'drop-shadow(0 0 12px rgba(209, 123, 255, 0.5))' }}
+                draggable={false}
+              />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="إغلاق القائمة"
-              className="w-11 h-11 rounded-full flex items-center justify-center bg-[#4B2A8F]/60 border border-[#B79CFF]/40 text-[#F3EEFF] hover:border-[#D17BFF] cursor-pointer"
+              className="w-11 h-11 flex items-center justify-center text-[#F3EEFF] hover:text-[#D17BFF] transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-6 h-6" />
             </button>
           </div>
 
@@ -191,14 +204,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             ))}
           </nav>
 
-          <div className="pt-4 border-t border-[#B79CFF]/25 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-            <a
-              href={NAVBAR_CONTENT.cta.target}
-              onClick={handleCtaClick}
-              className="pill-btn py-3.5 px-7 text-center text-base font-bold text-[#F3EEFF] bg-[#7C4DFF] border border-[#D17BFF]/60"
-            >
-              {NAVBAR_CONTENT.cta.label}
-            </a>
+          <div>
+            <div className="neon-hairline" />
+            <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+              <a
+                href={NAVBAR_CONTENT.cta.target}
+                onClick={handleCtaClick}
+                className="cta-glow self-start text-lg"
+              >
+                {NAVBAR_CONTENT.cta.label}
+              </a>
+            </div>
           </div>
         </div>
       )}

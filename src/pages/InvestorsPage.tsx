@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, Lock, X } from 'lucide-react';
 import { INVESTORS_PAGE_CONTENT } from '../data/taifAuraContent';
 import { Footer } from '../components/Footer';
+import logoUrl from '../assets/logo-on-dark.png';
 
 interface InvestorsPageProps {
   onNavigateHome: (chapterId?: string) => void;
@@ -82,19 +83,32 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
     >
       {/* Fixed Navbar with Logo and "← العودة للموقع الرئيسي" */}
       <header className="fixed top-0 inset-x-0 z-50">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-3">
-          <div className="aura-glass rounded-full px-6 py-3.5 flex items-center justify-between gap-6">
+        {/* No bar: a soft fade from the top keeps the links legible */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-32 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(26,16,51,0.92) 0%, rgba(26,16,51,0.6) 45%, rgba(26,16,51,0) 100%)',
+          }}
+        />
+        <div className="relative mx-auto max-w-[1440px] px-5 sm:px-10 pt-4">
+          <div className="py-2 flex items-center justify-between gap-6 editorial-text">
             <a
               href="#/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigateHome();
               }}
-              dir="ltr"
-              className="font-en text-lg sm:text-xl font-bold tracking-wider text-[#F3EEFF] whitespace-nowrap shrink-0"
-              style={{ textShadow: '0 0 16px rgba(209, 123, 255, 0.55)' }}
+              className="shrink-0 transition-opacity hover:opacity-80"
             >
-              Taif Aura
+              <img
+                src={logoUrl}
+                alt="Taif Aura"
+                className="h-10 sm:h-11 w-auto select-none"
+                style={{ filter: 'drop-shadow(0 0 12px rgba(209, 123, 255, 0.5))' }}
+                draggable={false}
+              />
             </a>
 
             <a
@@ -103,7 +117,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                 e.preventDefault();
                 onNavigateHome();
               }}
-              className="pill-btn px-5 py-2 text-xs sm:text-sm font-bold text-[#F3EEFF] bg-[#4B2A8F]/80 hover:bg-[#7C4DFF] border border-[#B79CFF]/45 whitespace-nowrap shrink-0"
+              className="editorial-link text-xs sm:text-sm font-bold whitespace-nowrap shrink-0"
             >
               {INVESTORS_PAGE_CONTENT.backLink}
             </a>
@@ -113,7 +127,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
 
       {/* Download Toast Feedback */}
       {downloadNotice && (
-        <div className="fixed bottom-20 left-6 z-50 aura-glass-strong px-5 py-3 rounded-full text-xs sm:text-sm text-[#F3EEFF] border border-[#D17BFF]">
+        <div className="fixed bottom-20 left-6 z-50 pb-1.5 text-xs sm:text-sm text-[#F3EEFF] border-b border-[#D17BFF] editorial-text aura-reveal-in">
           {downloadNotice}
         </div>
       )}
@@ -156,7 +170,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                   'INVESTOR PITCH DECK'
                 )
               }
-              className="pill-btn inline-flex items-center gap-3 px-8 py-3.5 text-sm sm:text-base font-bold text-[#F3EEFF] bg-[#7C4DFF] border border-[#D17BFF]/70 cursor-pointer"
+              className="cta-glow text-base sm:text-lg"
             >
               <Download className="w-4 h-4 text-[#F3EEFF]" />
               <span>{INVESTORS_PAGE_CONTENT.hero.primaryAction}</span>
@@ -248,7 +262,8 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
             </h2>
           </div>
 
-          <div className="aura-glass rounded-3xl overflow-hidden">
+          <div className="editorial-text">
+            <div className="neon-hairline" />
             <div className="overflow-x-auto">
               <table className="w-full text-right border-collapse">
                 <thead>
@@ -272,10 +287,10 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                     (doc) => (
                       <tr
                         key={doc.id}
-                        className="hover:bg-[#4B2A8F]/25 transition-colors"
+                        className="group transition-colors"
                       >
                         <td className="py-5 px-6 align-middle">
-                          <div className="font-bold text-[#F3EEFF] text-base sm:text-lg">
+                          <div className="font-bold text-[#F3EEFF] text-base sm:text-lg transition-all duration-300 group-hover:text-[#D17BFF] group-hover:[text-shadow:0_0_16px_rgba(209,123,255,0.6)]">
                             {doc.titleAr}
                           </div>
                           <div className="flex items-center gap-2 mt-1 text-xs text-[#B79CFF]">
@@ -306,7 +321,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                                 setAccessSubmitted(false);
                                 setAccessModalOpen(true);
                               }}
-                              className="pill-btn inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#F3EEFF] bg-[#4B2A8F] hover:bg-[#7C4DFF] border border-[#D17BFF]/70 cursor-pointer"
+                              className="cta-glow text-xs sm:text-sm"
                             >
                               <Lock className="w-3.5 h-3.5 text-[#D17BFF]" />
                               <span>{doc.actionLabel}</span>
@@ -317,7 +332,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                               onClick={() =>
                                 handleDownloadPdf(doc.titleAr, doc.titleEn)
                               }
-                              className="pill-btn inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#F3EEFF] bg-[#7C4DFF]/85 hover:bg-[#7C4DFF] border border-[#B79CFF]/50 cursor-pointer"
+                              className="cta-glow text-xs sm:text-sm"
                             >
                               <Download className="w-3.5 h-3.5 text-[#F3EEFF]" />
                               <span>{doc.actionLabel}</span>
@@ -330,6 +345,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                 </tbody>
               </table>
             </div>
+            <div className="neon-hairline" />
           </div>
         </section>
 
@@ -337,7 +353,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
             4. PARTNERSHIP REQUEST FORM
            =================================================================== */}
         <section className="max-w-3xl">
-          <div className="aura-glass-strong rounded-3xl p-7 sm:p-12">
+          <div className="editorial-text">
             <div
               dir="ltr"
               className="font-en text-xs font-semibold tracking-[0.25em] text-[#D17BFF] mb-2 inline-block"
@@ -354,7 +370,8 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
             </p>
 
             {partnerSubmitted ? (
-              <div className="p-8 rounded-2xl bg-[#4B2A8F]/45 border border-[#D17BFF]/60 text-center space-y-2">
+              <div className="space-y-2 aura-reveal-in">
+                <div className="neon-hairline mb-6" />
                 <h3 className="text-3xl font-display-ar neon-heading">
                   {INVESTORS_PAGE_CONTENT.partnershipForm.successHeading}
                 </h3>
@@ -484,7 +501,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="pill-btn px-9 py-3.5 text-base font-bold text-[#F3EEFF] bg-[#7C4DFF] border border-[#D17BFF]/70 cursor-pointer"
+                    className="cta-glow text-lg"
                   >
                     {INVESTORS_PAGE_CONTENT.partnershipForm.submitButton}
                   </button>
@@ -504,16 +521,16 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
           aria-modal="true"
           aria-labelledby="feasibility-modal-title"
           onClick={() => setAccessModalOpen(false)}
-          className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[#1A1033]/85 backdrop-blur-xl"
+          className="fixed inset-0 z-[85] flex items-center justify-center p-6 bg-[#1A1033]/95 backdrop-blur-xl animate-fadeIn overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="aura-glass-strong rounded-3xl max-w-lg w-full p-6 sm:p-9"
+            className="max-w-xl w-full editorial-text"
           >
             <div className="flex items-start justify-between gap-4 mb-4">
               <h3
                 id="feasibility-modal-title"
-                className="text-2xl sm:text-3xl font-display-ar neon-heading"
+                className="text-3xl sm:text-4xl neon-heading"
               >
                 {INVESTORS_PAGE_CONTENT.documentLibrary.modal.heading}
               </h3>
@@ -523,18 +540,19 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                 aria-label={
                   INVESTORS_PAGE_CONTENT.documentLibrary.modal.closeButton
                 }
-                className="w-9 h-9 rounded-full bg-[#4B2A8F]/60 border border-[#B79CFF]/40 flex items-center justify-center text-[#F3EEFF] cursor-pointer shrink-0"
+                className="w-10 h-10 flex items-center justify-center text-[#DCCEFF] hover:text-[#D17BFF] transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-6 h-6" />
               </button>
             </div>
 
-            <p className="text-sm text-[#DCCEFF] leading-relaxed mb-6">
+            <div className="neon-hairline mb-5" />
+            <p className="text-sm sm:text-base text-[#DCCEFF] leading-loose mb-6">
               {INVESTORS_PAGE_CONTENT.documentLibrary.modal.text}
             </p>
 
             {accessSubmitted ? (
-              <div className="p-6 rounded-2xl bg-[#4B2A8F]/45 border border-[#D17BFF]/60 text-center space-y-2 mb-6">
+              <div className="space-y-2 mb-6 aura-reveal-in">
                 <h4 className="text-2xl font-display-ar neon-heading">
                   {INVESTORS_PAGE_CONTENT.documentLibrary.modal.successHeading}
                 </h4>
@@ -619,14 +637,14 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                 <div className="pt-3 flex items-center justify-between gap-3">
                   <button
                     type="submit"
-                    className="pill-btn px-7 py-2.5 text-sm font-bold text-[#F3EEFF] bg-[#7C4DFF] border border-[#D17BFF]/70 cursor-pointer"
+                    className="cta-glow text-base"
                   >
                     {INVESTORS_PAGE_CONTENT.documentLibrary.modal.submitButton}
                   </button>
                   <button
                     type="button"
                     onClick={() => setAccessModalOpen(false)}
-                    className="pill-btn px-5 py-2.5 text-xs font-bold text-[#DCCEFF] bg-[#4B2A8F]/50 border border-[#B79CFF]/30 cursor-pointer"
+                    className="editorial-link text-xs font-bold cursor-pointer"
                   >
                     {INVESTORS_PAGE_CONTENT.documentLibrary.modal.closeButton}
                   </button>
@@ -639,7 +657,7 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setAccessModalOpen(false)}
-                  className="pill-btn px-6 py-2 text-sm font-bold text-[#F3EEFF] bg-[#7C4DFF] border border-[#D17BFF]/60 cursor-pointer"
+                  className="editorial-link text-sm font-bold cursor-pointer"
                 >
                   {INVESTORS_PAGE_CONTENT.documentLibrary.modal.closeButton}
                 </button>

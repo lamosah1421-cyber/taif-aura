@@ -82,7 +82,7 @@ export const CustomCursorAndSound: React.FC = () => {
         type="button"
         onClick={handleToggleSound}
         aria-label={soundPlaying ? 'إيقاف الموسيقى المحيطية' : 'تشغيل الموسيقى المحيطية'}
-        className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-4 py-2.5 pill-btn aura-glass text-xs text-[#F3EEFF] hover:border-[#D17BFF] focus-visible:outline-2 focus-visible:outline-[#D17BFF] whitespace-nowrap shrink-0 cursor-pointer"
+        className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 py-1 text-xs text-[#DCCEFF] hover:text-[#F3EEFF] transition-colors editorial-text focus-visible:outline-2 focus-visible:outline-[#D17BFF] whitespace-nowrap shrink-0 cursor-pointer"
       >
         {soundPlaying ? (
           <Volume2 className="w-4 h-4 text-[#D17BFF]" />

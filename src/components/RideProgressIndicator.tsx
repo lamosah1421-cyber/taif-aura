@@ -25,72 +25,87 @@ interface RideProgressIndicatorProps {
   onSelectStop: (scrollFraction: number) => void;
 }
 
+/**
+ * Journey line: a thin neon track on the right edge. Each chapter is a point
+ * placed where it sits in the ride, a glowing traveler marks where you are,
+ * and only the current stop shows its number and name — no boxes.
+ */
 export const RideProgressIndicator: React.FC<RideProgressIndicatorProps> = ({
   visible,
   journeyProgress,
   activeStopId,
   onSelectStop,
 }) => {
+  const progress = Math.min(1, Math.max(0, journeyProgress));
+
   return (
     <aside
       aria-label="مؤشر مراحل الرحلة"
-      className={`fixed right-4 sm:right-7 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col items-center transition-all duration-500 ${
+      className={`fixed right-6 sm:right-9 top-1/2 -translate-y-1/2 z-40 hidden md:block h-[62vh] w-6 transition-all duration-500 ${
         visible
           ? 'opacity-100 translate-x-0 pointer-events-auto'
           : 'opacity-0 translate-x-8 pointer-events-none'
       }`}
     >
-      {/* Ride Ticket Header Badge */}
-      <div className="aura-glass rounded-2xl px-3 py-4 flex flex-col items-center gap-3 border border-[#B79CFF]/30">
-        <span
-          dir="ltr"
-          className="font-en text-[10px] font-bold tracking-[0.22em] text-[#D17BFF] uppercase"
-        >
-          PASS
-        </span>
+      {/* Track */}
+      <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-[#B79CFF]/25" />
+      {/* Travelled part */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-[#B79CFF] via-[#7C4DFF] to-[#D17BFF]"
+        style={{ height: `${(progress * 100).toFixed(2)}%`, boxShadow: '0 0 10px #D17BFF' }}
+      />
+      {/* Traveler */}
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F3EEFF]"
+        style={{
+          top: `${(progress * 100).toFixed(2)}%`,
+          boxShadow: '0 0 10px #F3EEFF, 0 0 22px #D17BFF, 0 0 40px #7C4DFF',
+        }}
+      />
 
-        <div className="relative flex flex-col items-center gap-3.5 py-1">
-          {/* Glowing vertical track line */}
-          <div className="absolute top-2 bottom-2 w-0.5 bg-[#4B2A8F]/70 rounded-full overflow-hidden">
-            <div
-              className="w-full bg-gradient-to-b from-[#D17BFF] via-[#7C4DFF] to-[#B79CFF] transition-all duration-150"
-              style={{
-                height: `${Math.min(100, Math.max(0, journeyProgress * 100))}%`,
-                boxShadow: '0 0 10px #D17BFF',
-              }}
+      {JOURNEY_STOPS.map((stop) => {
+        const isActive = activeStopId === stop.id;
+        const passed = progress >= stop.scrollFraction - 0.005;
+        return (
+          <button
+            key={stop.id}
+            type="button"
+            onClick={() => onSelectStop(stop.scrollFraction)}
+            aria-label={`${stop.number} - ${stop.label}`}
+            aria-current={isActive ? 'step' : undefined}
+            className="group absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center cursor-pointer"
+            style={{ top: `${(stop.scrollFraction * 100).toFixed(2)}%` }}
+          >
+            <span
+              className={`block rounded-full transition-all duration-300 ${
+                isActive
+                  ? 'w-0 h-0'
+                  : passed
+                    ? 'w-1.5 h-1.5 bg-[#D17BFF] shadow-[0_0_8px_#D17BFF]'
+                    : 'w-1.5 h-1.5 bg-[#B79CFF]/50 group-hover:bg-[#F3EEFF]'
+              }`}
             />
-          </div>
 
-          {JOURNEY_STOPS.map((stop) => {
-            const isActive = activeStopId === stop.id;
-            return (
-              <button
-                key={stop.id}
-                type="button"
-                onClick={() => onSelectStop(stop.scrollFraction)}
-                aria-label={`${stop.number} - ${stop.label}`}
-                className="group relative z-10 flex items-center justify-center cursor-pointer"
+            {/* Stop label sits to the left of the line (toward the page), as plain glowing text */}
+            <span
+              className={`pointer-events-none absolute right-8 flex items-baseline gap-2 whitespace-nowrap transition-all duration-300 editorial-text ${
+                isActive
+                  ? 'opacity-100 translate-x-0'
+                  : 'opacity-0 translate-x-1 group-hover:opacity-80 group-hover:translate-x-0'
+              }`}
+            >
+              <span
+                dir="ltr"
+                className="font-en text-[11px] font-bold tracking-[0.2em] text-[#D17BFF] tabular-nums"
               >
-                <span
-                  dir="ltr"
-                  className={`font-en text-[11px] tabular-nums w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 ${
-                    isActive
-                      ? 'bg-[#7C4DFF] text-[#F3EEFF] font-bold border border-[#D17BFF] shadow-[0_0_14px_#D17BFF] scale-110'
-                      : 'bg-[#1A1033]/90 text-[#DCCEFF]/75 border border-[#B79CFF]/30 hover:border-[#D17BFF] hover:text-[#F3EEFF]'
-                  }`}
-                >
-                  {stop.number}
-                </span>
-
-                {/* Mirrored RTL tooltip appearing to the left of the right-docked ticket */}
-                <span className="pointer-events-none absolute right-9 opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-3 py-1 rounded-lg aura-glass-strong text-xs text-[#F3EEFF] whitespace-nowrap">
-                  {stop.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+                {stop.number}
+              </span>
+              <span className="text-xs text-[#F3EEFF]">{stop.label}</span>
+            </span>
+          </button>
+        );
+      })}
     </aside>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BOOKING_PAGE_CONTENT } from '../data/taifAuraContent';
 import { Footer } from '../components/Footer';
+import logoUrl from '../assets/logo-on-dark.png';
 
 interface BookingPageProps {
   onNavigateHome: (chapterId?: string) => void;
@@ -50,7 +51,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({
             e.preventDefault();
             onNavigateHome();
           }}
-          className="pill-btn aura-glass px-6 py-2.5 text-sm font-bold text-[#F3EEFF] hover:border-[#D17BFF] transition-colors"
+          className="editorial-link text-sm font-bold"
         >
           {BOOKING_PAGE_CONTENT.backLink}
         </a>
@@ -61,16 +62,21 @@ export const BookingPage: React.FC<BookingPageProps> = ({
             e.preventDefault();
             onNavigateHome();
           }}
-          dir="ltr"
-          className="font-en text-lg font-bold tracking-wider text-[#F3EEFF]"
+          className="transition-opacity hover:opacity-80"
         >
-          Taif Aura
+          <img
+            src={logoUrl}
+            alt="Taif Aura"
+            className="h-10 sm:h-11 w-auto select-none"
+            style={{ filter: 'drop-shadow(0 0 12px rgba(209, 123, 255, 0.5))' }}
+            draggable={false}
+          />
         </a>
       </header>
 
       {/* Main Content */}
       <main className="relative z-20 mx-auto w-full max-w-2xl px-6 py-16 my-auto">
-        <div className="aura-glass-strong rounded-3xl p-8 sm:p-12">
+        <div className="editorial-text">
           <div
             dir="ltr"
             className="font-en text-xs font-semibold tracking-[0.25em] text-[#D17BFF] mb-3 inline-block"
@@ -87,7 +93,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({
           </p>
 
           {submitted ? (
-            <div className="p-8 rounded-2xl bg-[#4B2A8F]/45 border border-[#D17BFF]/60 text-center space-y-3">
+            <div className="space-y-3 aura-reveal-in">
+              <div className="neon-hairline mb-6" />
               <h2 className="text-3xl font-display-ar neon-heading">
                 {BOOKING_PAGE_CONTENT.successHeading}
               </h2>
@@ -150,7 +157,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({
               <div className="pt-3">
                 <button
                   type="submit"
-                  className="w-full sm:w-auto pill-btn px-10 py-3.5 text-base font-bold text-[#F3EEFF] bg-[#7C4DFF] border border-[#D17BFF]/70 cursor-pointer"
+                  className="cta-glow text-lg"
                 >
                   {BOOKING_PAGE_CONTENT.submitButton}
                 </button>

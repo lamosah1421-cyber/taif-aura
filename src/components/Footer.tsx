@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { FOOTER_CONTENT } from '../data/taifAuraContent';
+import logoUrl from '../assets/logo-on-dark.png';
 
 interface FooterProps {
   onNavigateChapter: (targetId: string) => void;
@@ -41,11 +42,15 @@ export const Footer: React.FC<FooterProps> = ({
                 e.preventDefault();
                 onRideAgain();
               }}
-              dir="ltr"
-              className="inline-block font-en text-2xl font-bold tracking-wider text-[#F3EEFF] mb-4"
-              style={{ textShadow: '0 0 18px rgba(209, 123, 255, 0.6)' }}
+              className="inline-block mb-4 transition-opacity hover:opacity-80"
             >
-              {FOOTER_CONTENT.brandName}
+              <img
+                src={logoUrl}
+                alt={FOOTER_CONTENT.brandName}
+                className="h-16 w-auto select-none"
+                style={{ filter: 'drop-shadow(0 0 14px rgba(209, 123, 255, 0.55))' }}
+                draggable={false}
+              />
             </a>
             <p className="text-sm sm:text-base text-[#DCCEFF] leading-relaxed max-w-md">
               {FOOTER_CONTENT.brandDescription}
@@ -100,7 +105,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             {/* Social Links (LTR labels) */}
-            <div className="flex flex-wrap items-center gap-3" dir="ltr">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2" dir="ltr">
               {FOOTER_CONTENT.socials.map((soc) => (
                 <a
                   key={soc.name}
@@ -109,7 +114,7 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onRideAgain();
                   }}
-                  className="font-en text-xs text-[#DCCEFF] hover:text-[#D17BFF] px-3 py-1.5 rounded-full border border-[#B79CFF]/30 hover:border-[#D17BFF] transition-colors"
+                  className="editorial-link font-en text-xs tracking-wider"
                 >
                   {soc.name}
                 </a>
@@ -127,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({
           <button
             type="button"
             onClick={onRideAgain}
-            className="pill-btn flex items-center gap-3 px-6 py-2.5 bg-[#4B2A8F]/80 hover:bg-[#7C4DFF] border border-[#D17BFF]/60 text-[#F3EEFF] text-sm font-bold cursor-pointer"
+            className="cta-glow text-sm"
           >
             <span>{FOOTER_CONTENT.rideAgainAr}</span>
             <span aria-hidden="true" className="text-[#B79CFF]">
@@ -148,33 +153,34 @@ export const Footer: React.FC<FooterProps> = ({
           aria-modal="true"
           aria-label="سياسة الخصوصية"
           onClick={() => setPrivacyModalOpen(false)}
-          className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[#1A1033]/85 backdrop-blur-xl"
+          className="fixed inset-0 z-[85] flex items-center justify-center p-6 bg-[#1A1033]/95 backdrop-blur-xl animate-fadeIn"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="aura-glass-strong rounded-3xl max-w-xl w-full p-6 sm:p-8"
+            className="max-w-2xl w-full editorial-text"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-2xl font-display-ar neon-heading">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <h3 className="text-3xl sm:text-4xl neon-heading">
                 سياسة الخصوصية — الطائف أورا
               </h3>
               <button
                 type="button"
                 onClick={() => setPrivacyModalOpen(false)}
                 aria-label="إغلاق"
-                className="w-9 h-9 rounded-full bg-[#4B2A8F]/60 border border-[#B79CFF]/40 flex items-center justify-center text-[#F3EEFF] cursor-pointer"
+                className="w-10 h-10 shrink-0 flex items-center justify-center text-[#DCCEFF] hover:text-[#D17BFF] transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-6 h-6" />
               </button>
             </div>
-            <p className="text-sm sm:text-base text-[#DCCEFF] leading-relaxed mb-6">
+            <div className="neon-hairline mb-6" />
+            <p className="text-base sm:text-lg text-[#DCCEFF] leading-loose mb-8">
               نلتزم في الطائف أورا بحماية خصوصية بيانات الزوار والمستثمرين. تُستخدم البيانات المسجلة عبر نماذج الاهتمام وبوابة المستثمرين حصريًا للتواصل المباشر بشأن مستجدات المشروع ومواعيد الافتتاح الرسمي.
             </p>
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => setPrivacyModalOpen(false)}
-                className="pill-btn px-6 py-2 text-sm font-bold bg-[#7C4DFF] text-[#F3EEFF] border border-[#D17BFF]/50 cursor-pointer"
+                className="editorial-link text-sm font-bold cursor-pointer"
               >
                 إغلاق
               </button>

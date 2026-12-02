@@ -28,9 +28,8 @@ Arabic (RTL) scrollytelling site for a themed entertainment destination. Home = 
 - Strictly lavender/purple nighttime palette; don't introduce other hues.
 
 ## Fonts
-- `--font-display` Lalezar (Arabic headings h1–h3)
-- `--font-body` Almarai 300/400/700/800 (Arabic body)
-- `--font-en` Montserrat 400–700 (`.font-en`, Latin text)
+- Whole site uses Almarai 300/400/700/800 (loaded in `index.html`).
+- `--font-display` (headings h1–h3, weight 800), `--font-body`, `--font-en` (`.font-en`, Latin text) all point to Almarai.
 
 ## Rules
 - Don't change the visual design unless asked.
