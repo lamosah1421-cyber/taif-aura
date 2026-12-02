@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 interface CityJourneyCanvasProps {
   /** Normalized journey progress from 0 (at the gate) to 1 (at grand finale) */
@@ -236,65 +237,296 @@ export const CityJourneyCanvas: React.FC<CityJourneyCanvasProps> = ({
 
     const wheelRotatingGroup = new THREE.Group();
     ferrisGroup.add(wheelRotatingGroup);
-
     const wheelRadius = 13.5;
-    const outerRim = new THREE.Mesh(
-      new THREE.TorusGeometry(wheelRadius, 0.22, 16, 64),
-      matNeonAccent
-    );
-    wheelRotatingGroup.add(outerRim);
 
-    const innerRim = new THREE.Mesh(
-      new THREE.TorusGeometry(wheelRadius * 0.78, 0.12, 12, 48),
-      matVividViolet
-    );
-    wheelRotatingGroup.add(innerRim);
-
-    const hubMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.4, 1.4, 1.2, 24),
-      matPaleLilac
-    );
-    hubMesh.rotation.x = Math.PI / 2;
-    wheelRotatingGroup.add(hubMesh);
-
-    const cabinCount = 12;
-    for (let i = 0; i < cabinCount; i++) {
-      const angle = (i / cabinCount) * Math.PI * 2;
-      // Spoke
-      const spokeGeo = new THREE.CylinderGeometry(0.06, 0.06, wheelRadius, 8);
-      const spoke = new THREE.Mesh(spokeGeo, matLavenderGlow);
-      spoke.position.set(
-        Math.cos(angle) * (wheelRadius / 2),
-        Math.sin(angle) * (wheelRadius / 2),
-        0
-      );
-      spoke.rotation.z = angle - Math.PI / 2;
-      wheelRotatingGroup.add(spoke);
-
-      // Glowing Cabin
-      const cabin = new THREE.Mesh(
-        new THREE.SphereGeometry(0.75, 16, 16),
-        i % 2 === 0 ? matPaleLilac : matNeonAccent
-      );
-      cabin.position.set(
-        Math.cos(angle) * wheelRadius,
-        Math.sin(angle) * wheelRadius,
-        0
-      );
-      wheelRotatingGroup.add(cabin);
+    // --- Subtle procedural environment map (purple dome + soft boxes), Ferris-only ---
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    const domeGeo = new THREE.SphereGeometry(20, 24, 12);
+    {
+      const cTop = new THREE.Color('#B79CFF');
+      const cMid = new THREE.Color('#4B2A8F');
+      const cLow = new THREE.Color('#1A1033');
+      const p = domeGeo.getAttribute('position');
+      const cols: number[] = [];
+      const tmp = new THREE.Color();
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i) / 20;
+        tmp.copy(cMid).lerp(y > 0 ? cTop : cLow, Math.abs(y));
+        cols.push(tmp.r, tmp.g, tmp.b);
+      }
+      domeGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     }
+    envScene.add(
+      new THREE.Mesh(
+        domeGeo,
+        new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })
+      )
+    );
+    const softBoxGeo = new THREE.PlaneGeometry(9, 5);
+    [
+      { c: '#F3EEFF', k: 4, p: [10, 12, 8] },
+      { c: '#D17BFF', k: 3, p: [-13, 5, -6] },
+      { c: '#DCCEFF', k: 2, p: [0, 15, -12] },
+    ].forEach(({ c, k, p }) => {
+      const m = new THREE.Mesh(
+        softBoxGeo,
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })
+      );
+      m.position.set(p[0], p[1], p[2]);
+      m.lookAt(0, 0, 0);
+      envScene.add(m);
+    });
+    const ferrisEnvRT = pmrem.fromScene(envScene, 0.04);
+    const ferrisEnv = ferrisEnvRT.texture;
+    domeGeo.dispose();
+    softBoxGeo.dispose();
+    pmrem.dispose();
 
-    // Support legs for Ferris Wheel
-    const legGeo = new THREE.CylinderGeometry(0.28, 0.45, 16, 12);
-    const leftLeg = new THREE.Mesh(legGeo, matRoyalStructure);
-    leftLeg.position.set(-4, -7, 1.2);
-    leftLeg.rotation.z = -0.25;
-    ferrisGroup.add(leftLeg);
+    // --- Physical materials ---
+    const matFerrisMetal = new THREE.MeshPhysicalMaterial({
+      color: '#B79CFF',
+      metalness: 0.9,
+      roughness: 0.25,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.2,
+      emissive: '#2A1660',
+      emissiveIntensity: 0.35,
+      envMap: ferrisEnv,
+      envMapIntensity: 1.2,
+    });
+    const matFerrisDark = new THREE.MeshPhysicalMaterial({
+      color: '#5A36B0',
+      metalness: 0.9,
+      roughness: 0.3,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.25,
+      emissive: '#1A1033',
+      emissiveIntensity: 0.5,
+      envMap: ferrisEnv,
+      envMapIntensity: 1.1,
+    });
+    const matFerrisGlass = new THREE.MeshPhysicalMaterial({
+      color: '#DCCEFF',
+      metalness: 0,
+      roughness: 0.08,
+      transmission: isMobile ? 0 : 0.55, // transmission = extra render pass; desktop only
+      thickness: 0.5,
+      ior: 1.35,
+      transparent: isMobile,
+      opacity: isMobile ? 0.5 : 1,
+      clearcoat: 1,
+      clearcoatRoughness: 0.05,
+      envMap: ferrisEnv,
+      envMapIntensity: 1.5,
+    });
+    const matFerrisGlow = new THREE.MeshBasicMaterial({ color: '#FFFFFF', toneMapped: false });
+    const matFerrisBulb = new THREE.MeshBasicMaterial({ color: '#FFFFFF', toneMapped: false });
+    const bulbBase = 1;
 
-    const rightLeg = new THREE.Mesh(legGeo, matRoyalStructure);
-    rightLeg.position.set(4, -7, -1.2);
-    rightLeg.rotation.z = 0.25;
-    ferrisGroup.add(rightLeg);
+    // Shared helpers
+    const dummy = new THREE.Object3D();
+    const Y_AXIS = new THREE.Vector3(0, 1, 0);
+    const tubeGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
+    const jointGeo = new THREE.SphereGeometry(1, 12, 8);
+    const addTube = (
+      parent: THREE.Object3D,
+      a: THREE.Vector3,
+      b: THREE.Vector3,
+      r: number,
+      mat: THREE.Material,
+      caps = false
+    ) => {
+      const dir = b.clone().sub(a);
+      const len = dir.length();
+      const m = new THREE.Mesh(tubeGeo, mat);
+      m.position.copy(a).addScaledVector(dir, 0.5);
+      m.quaternion.setFromUnitVectors(Y_AXIS, dir.normalize());
+      m.scale.set(r, len, r);
+      parent.add(m);
+      if (caps) {
+        [a, b].forEach((pt) => {
+          const j = new THREE.Mesh(jointGeo, mat);
+          j.position.copy(pt);
+          j.scale.setScalar(r * 1.18);
+          parent.add(j);
+        });
+      }
+    };
+
+    // --- Rim: twin tube rings (front/back) + inner rings + cross-struts ---
+    const rimZ = 0.55;
+    const outerRimGeo = new THREE.TorusGeometry(wheelRadius, 0.2, 14, 72);
+    const innerRimGeo = new THREE.TorusGeometry(wheelRadius * 0.78, 0.11, 10, 56);
+    [-rimZ, rimZ].forEach((z) => {
+      const o = new THREE.Mesh(outerRimGeo, matFerrisMetal);
+      o.position.z = z;
+      wheelRotatingGroup.add(o);
+      const i = new THREE.Mesh(innerRimGeo, matFerrisDark);
+      i.position.z = z;
+      wheelRotatingGroup.add(i);
+    });
+
+    const strutCount = 36;
+    const strutGeo = new THREE.CylinderGeometry(0.08, 0.08, rimZ * 2, 8);
+    strutGeo.rotateX(Math.PI / 2);
+    const struts = new THREE.InstancedMesh(strutGeo, matFerrisMetal, strutCount * 2);
+    for (let i = 0; i < strutCount; i++) {
+      const a = (i / strutCount) * Math.PI * 2;
+      [wheelRadius, wheelRadius * 0.78].forEach((r, k) => {
+        dummy.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        struts.setMatrixAt(i * 2 + k, dummy.matrix);
+      });
+    }
+    wheelRotatingGroup.add(struts);
+
+    // --- Hub: bevelled lathe + flanges + glowing caps; double-plane instanced spokes ---
+    const hubProfile = [
+      [0, -0.85], [1.05, -0.85], [1.45, -0.6], [1.6, 0], [1.45, 0.6], [1.05, 0.85], [0, 0.85],
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    const hubGeo = new THREE.LatheGeometry(hubProfile, 28);
+    hubGeo.rotateX(Math.PI / 2);
+    wheelRotatingGroup.add(new THREE.Mesh(hubGeo, matFerrisMetal));
+    const flangeGeo = new THREE.TorusGeometry(1.15, 0.1, 8, 28);
+    [-1.0, 1.0].forEach((z) => {
+      const f = new THREE.Mesh(flangeGeo, matFerrisDark);
+      f.position.z = z;
+      wheelRotatingGroup.add(f);
+    });
+    const hubCapGeo = new THREE.SphereGeometry(0.5, 14, 10);
+    const hubCap = new THREE.InstancedMesh(hubCapGeo, matFerrisGlow, 2);
+    [-1.0, 1.0].forEach((z, i) => {
+      dummy.position.set(0, 0, z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 0.5);
+      dummy.updateMatrix();
+      hubCap.setMatrixAt(i, dummy.matrix);
+      hubCap.setColorAt(i, new THREE.Color('#D17BFF').multiplyScalar(1.4));
+    });
+    wheelRotatingGroup.add(hubCap);
+
+    const spokeCount = 12;
+    const spokeStart = 1.3;
+    const spokeLen = wheelRadius - spokeStart;
+    const spokes = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.07, 0.07, 1, 8),
+      matFerrisMetal,
+      spokeCount * 2
+    );
+    for (let i = 0; i < spokeCount; i++) {
+      const a = (i / spokeCount) * Math.PI * 2;
+      const mid = spokeStart + spokeLen / 2;
+      [-rimZ, rimZ].forEach((z, k) => {
+        dummy.position.set(Math.cos(a) * mid, Math.sin(a) * mid, z);
+        dummy.rotation.set(0, 0, a - Math.PI / 2);
+        dummy.scale.set(1, spokeLen, 1);
+        dummy.updateMatrix();
+        spokes.setMatrixAt(i * 2 + k, dummy.matrix);
+      });
+    }
+    wheelRotatingGroup.add(spokes);
+
+    // --- Gondolas (same 12 positions as before): glass pod + glowing core + ring + pin ---
+    const cabinCount = 12;
+    const glassPods = new THREE.InstancedMesh(new THREE.SphereGeometry(0.75, 20, 16), matFerrisGlass, cabinCount);
+    const podCores = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 12, 10), matFerrisGlow, cabinCount);
+    const podRings = new THREE.InstancedMesh(new THREE.TorusGeometry(0.77, 0.06, 8, 28), matFerrisMetal, cabinCount);
+    const podPinGeo = new THREE.CylinderGeometry(0.07, 0.07, rimZ * 2 + 0.6, 8);
+    podPinGeo.rotateX(Math.PI / 2);
+    const podPins = new THREE.InstancedMesh(podPinGeo, matFerrisDark, cabinCount);
+    const tintA = new THREE.Color('#F3EEFF');
+    const tintB = new THREE.Color('#D17BFF');
+    for (let i = 0; i < cabinCount; i++) {
+      const a = (i / cabinCount) * Math.PI * 2;
+      dummy.position.set(Math.cos(a) * wheelRadius, Math.sin(a) * wheelRadius, 0);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      glassPods.setMatrixAt(i, dummy.matrix);
+      podCores.setMatrixAt(i, dummy.matrix);
+      podRings.setMatrixAt(i, dummy.matrix);
+      podPins.setMatrixAt(i, dummy.matrix);
+      const tint = i % 2 === 0 ? tintA : tintB;
+      glassPods.setColorAt(i, tint);
+      podCores.setColorAt(i, tint.clone().multiplyScalar(1.5));
+    }
+    wheelRotatingGroup.add(glassPods, podCores, podRings, podPins);
+
+    // --- Rim light bulbs (instanced, softly glowing) ---
+    const bulbCount = isMobile ? 36 : 60;
+    const bulbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13, 1), matFerrisBulb, bulbCount);
+    for (let i = 0; i < bulbCount; i++) {
+      const a = (i / bulbCount) * Math.PI * 2;
+      dummy.position.set(
+        Math.cos(a) * (wheelRadius + 0.28),
+        Math.sin(a) * (wheelRadius + 0.28),
+        i % 2 === 0 ? -rimZ : rimZ
+      );
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      bulbs.setMatrixAt(i, dummy.matrix);
+      bulbs.setColorAt(i, (i % 3 === 0 ? tintA : tintB).clone().multiplyScalar(1.6));
+    }
+    wheelRotatingGroup.add(bulbs);
+
+    // --- Support structure: two A-frames with cross-bracing, axle, bevelled feet ---
+    const legZs = [-1.7, 1.7];
+    const footX = 6.2;
+    const groundY = -14;
+    const legXAt = (y: number) => (footX * -y) / -groundY; // x offset of a leg at height y
+    legZs.forEach((z) => {
+      const apex = new THREE.Vector3(0, -0.2, z);
+      [-1, 1].forEach((s) => {
+        addTube(ferrisGroup, new THREE.Vector3(s * footX, groundY + 0.3, z), apex, 0.34, matFerrisDark, true);
+        const plinth = new THREE.Mesh(new RoundedBoxGeometry(1.8, 0.5, 2.4, 3, 0.15), matFerrisMetal);
+        plinth.position.set(s * footX, groundY + 0.25, z);
+        ferrisGroup.add(plinth);
+      });
+      const levels = [-4.8, -9.4];
+      levels.forEach((y) => {
+        const x = legXAt(y);
+        addTube(ferrisGroup, new THREE.Vector3(-x, y, z), new THREE.Vector3(x, y, z), 0.14, matFerrisMetal, true);
+      });
+      const x1 = legXAt(levels[0]);
+      const x2 = legXAt(levels[1]);
+      addTube(ferrisGroup, new THREE.Vector3(-x1, levels[0], z), new THREE.Vector3(x2, levels[1], z), 0.1, matFerrisMetal);
+      addTube(ferrisGroup, new THREE.Vector3(x1, levels[0], z), new THREE.Vector3(-x2, levels[1], z), 0.1, matFerrisMetal);
+    });
+    // Side-to-side bracing and axle
+    [-1, 1].forEach((s) => {
+      [-4.8, -9.4].forEach((y) => {
+        const x = s * legXAt(y);
+        addTube(ferrisGroup, new THREE.Vector3(x, y, legZs[0]), new THREE.Vector3(x, y, legZs[1]), 0.12, matFerrisMetal, true);
+      });
+      addTube(ferrisGroup, new THREE.Vector3(s * footX, groundY + 0.3, legZs[0]), new THREE.Vector3(s * footX, groundY + 0.3, legZs[1]), 0.14, matFerrisDark);
+    });
+    addTube(ferrisGroup, new THREE.Vector3(0, 0, -2.1), new THREE.Vector3(0, 0, 2.1), 0.38, matFerrisMetal, true);
+
+    // Soft contact shadow under the structure (tiny canvas gradient, no shadow maps)
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = shadowCanvas.height = 64;
+    {
+      const sctx = shadowCanvas.getContext('2d');
+      if (sctx) {
+        const g = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(8,3,24,0.6)');
+        g.addColorStop(1, 'rgba(8,3,24,0)');
+        sctx.fillStyle = g;
+        sctx.fillRect(0, 0, 64, 64);
+      }
+    }
+    const ferrisShadowTex = new THREE.CanvasTexture(shadowCanvas);
+    const ferrisShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, 9),
+      new THREE.MeshBasicMaterial({ map: ferrisShadowTex, transparent: true, depthWrite: false })
+    );
+    ferrisShadow.rotation.x = -Math.PI / 2;
+    ferrisShadow.position.set(0, groundY + 0.05, 0);
+    ferrisGroup.add(ferrisShadow);
 
     // -------------------------------------------------------------------------
     // SET PIECE 4: THE CAROUSEL GARDEN (Z = -162)
@@ -692,6 +924,8 @@ export const CityJourneyCanvas: React.FC<CityJourneyCanvasProps> = ({
 
         // 2. Giant Ferris Wheel rotation
         wheelRotatingGroup.rotation.z = elapsed * 0.22;
+        const bulbPulse = bulbBase * (0.85 + 0.15 * Math.sin(elapsed * 2.4));
+        matFerrisBulb.color.setScalar(bulbPulse);
 
         // 3. Carousel rotation & mounts bobbing
         carouselSpinGroup.rotation.y = elapsed * 0.45;
@@ -765,6 +999,8 @@ export const CityJourneyCanvas: React.FC<CityJourneyCanvasProps> = ({
         'webglcontextlost',
         handleContextLost
       );
+      ferrisEnvRT.dispose();
+      ferrisShadowTex.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
