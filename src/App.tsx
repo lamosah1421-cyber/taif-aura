@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Preloader } from './components/Preloader';
 import { OpeningGlow } from './components/OpeningGlow';
 import { CustomCursorAndSound } from './components/CustomCursor';
 import { Navbar } from './components/Navbar';
@@ -43,8 +42,7 @@ const CHAPTER_SCROLL_FRACTIONS: Record<string, number> = {
 };
 
 export function App() {
-  // "Feel the Glow" opening plays first; the existing preloader follows it
-  const [openingLeft, setOpeningLeft] = useState(false);
+  // "Feel the Glow" opening plays first, then hands straight over to the intro
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [route, setRoute] = useState<RouteView>(() =>
     parseHashRoute(window.location.hash)
@@ -206,10 +204,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#1A1033] text-[#F3EEFF] relative">
-      <OpeningGlow onLeave={() => setOpeningLeft(true)} />
-      {openingLeft && !preloaderDone && (
-        <Preloader onComplete={() => setPreloaderDone(true)} />
-      )}
+      <OpeningGlow onLeave={() => setPreloaderDone(true)} />
 
       {/* Custom Glowing Cursor + Ambient Fairground Music Toggle */}
       <CustomCursorAndSound />

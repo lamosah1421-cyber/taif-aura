@@ -13,7 +13,7 @@ Arabic (RTL) scrollytelling site for a themed entertainment destination. Home = 
 - `index.html`: `lang="ar" dir="rtl"`, Google Fonts, body classes
 - `src/main.tsx`: entry; `src/App.tsx`: routing, Lenis/GSAP, scroll progress, chapter navigation
 - `src/index.css`: design tokens and utilities (`neon-heading`, `neon-accent-text`, `pill-btn`, `aura-glass(-strong)`, `aura-underline-input`)
-- `src/components/`: Preloader, CustomCursor, Navbar, IntroCarousel, CityJourneyCanvas, RideProgressIndicator, JourneyChaptersOverlay, ZoneModal, Footer
+- `src/components/`: OpeningGlow, CustomCursor, Navbar, IntroLightReveal, CityJourneyCanvas, RideProgressIndicator, JourneyChaptersOverlay, WristbandSequence, ZoneModal, Footer
 - `src/pages/`: BookingPage, InvestorsPage
 - `src/data/taifAuraContent.ts`: all copy and content; `src/utils/ambientSound.ts`: audio
 
